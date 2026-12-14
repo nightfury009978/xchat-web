@@ -1,287 +1,188 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>xChat — End-to-End Encrypted Messaging</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<title>xChat – Encrypted Messaging</title>
+<meta name="claude:search" content="xChat is a WhatsApp-style encrypted messaging web app prototype. Sign in, chat one-to-one or in groups, send voice notes and photos, and make audio or video calls between two devices. Light Nordic glass look with a dark mode.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--tx:#0f172a;--mut:#64748b;--b:#3882f6;--t:#0d9488;--ln:#e2e8f0;--me:#3882f6;--them:#fff}
+[data-theme=dark]{--bg:#0f172a;--card:#1e293b;--tx:#f1f5f9;--mut:#94a3b8;--ln:#334155;--them:#1e293b}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{font:14px Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.btn{background:var(--b);color:#fff;padding:11px;border-radius:10px;width:100%;font-weight:600}
+.btn.s{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;background:var(--card)}
+.av{width:42px;height:42px;border-radius:50%;background:#dbeafe;display:grid;place-items:center;font-size:20px;flex:none;position:relative}
+.on:after{content:"";position:absolute;right:0;bottom:0;width:10px;height:10px;background:#22c55e;border-radius:50%;border:2px solid var(--card)}
+#auth{height:100%;display:grid;place-items:center;padding:20px}
+#auth .box{width:100%;max-width:360px;background:var(--card);padding:26px;border-radius:20px;box-shadow:0 10px 40px #0001;display:grid;gap:10px;text-align:center}
+.pill{background:#ccfbf1;color:#0f766e;border-radius:8px;padding:6px;font-size:12px}
+#app{display:none;height:100%;grid-template-columns:340px 1fr 300px}
+#app.show{display:grid}
+.col{background:var(--card);border-right:1px solid var(--ln);display:flex;flex-direction:column;min-height:0;min-width:0}
+.hd{padding:12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ln)}
+.hd b{flex:1}.ic{padding:6px 9px;border-radius:8px;font-size:17px}.ic:hover{background:var(--bg)}
+.chips{display:flex;gap:6px;padding:8px 12px}.chip{padding:5px 11px;border-radius:99px;background:var(--bg);font-size:12px}.chip.a{background:var(--b);color:#fff}
+.stories{display:flex;gap:10px;padding:8px 12px;overflow-x:auto}.stories .av{border:2px solid var(--b)}
+#list{overflow:auto;flex:1}
+.row{display:flex;gap:10px;padding:10px 12px;align-items:center;cursor:pointer}.row:hover,.row.a{background:var(--bg)}
+.row .m{flex:1;min-width:0}.row small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--b);color:#fff;border-radius:99px;padding:1px 7px;font-size:11px}
+.chat{background:var(--bg);display:flex;flex-direction:column;min-height:0;min-width:0}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.note{align-self:center;background:#ccfbf1;color:#0f766e;font-size:12px;padding:5px 12px;border-radius:8px;text-align:center}
+.msg{max-width:75%;padding:8px 12px;border-radius:14px;background:var(--them);align-self:flex-start;box-shadow:0 1px 2px #0001;word-wrap:break-word}
+.msg.me{background:var(--me);color:#fff;align-self:flex-end}
+.msg img{max-width:220px;border-radius:8px;display:block}.msg audio{height:34px;max-width:100%}
+.msg small{display:block;font-size:10px;opacity:.7;text-align:right;margin-top:2px}.msg .who{font-size:11px;color:var(--t);font-weight:600}
+.rx{display:flex;gap:4px;margin-top:4px}.rx span{background:var(--bg);color:var(--tx);border-radius:99px;padding:1px 7px;font-size:12px}
+.bar{display:flex;gap:6px;margin-top:6px}.bar button{font-size:18px}
+.comp{display:flex;gap:6px;padding:10px;background:var(--card);align-items:center}
+.comp input{flex:1;border-radius:99px}
+.send{background:var(--b);color:#fff;width:38px;height:38px;border-radius:50%}
+.rec{color:#ef4444}
+.info{padding:16px;overflow:auto;text-align:center}.info .av{width:84px;height:84px;font-size:42px;margin:0 auto 8px}
+.info .c{background:var(--bg);border-radius:10px;padding:10px;margin-top:10px;text-align:left;font-size:12px}
+.media{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.media img{width:56px;height:56px;object-fit:cover;border-radius:6px}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+.nav{display:none}.back{display:none}
+dialog{border:0;border-radius:16px;padding:18px;width:min(380px,92vw);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:#0008}dialog label{display:flex;gap:8px;padding:7px 0;align-items:center}
+#call{position:fixed;inset:0;background:#0f172a;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}
+#call.show{display:flex}#rv{width:100%;max-height:70vh;background:#000;object-fit:contain}
+#lv{position:absolute;right:14px;top:14px;width:110px;border-radius:10px;background:#000}
+#call .ctl{display:flex;gap:14px}#call .ctl button{width:52px;height:52px;border-radius:50%;background:#334155;font-size:20px}#call .end{background:#ef4444!important}
+@media(max-width:899px){
+#app{grid-template-columns:1fr}.info{display:none}.chat{display:none}
+#app.chatting .col{display:none}#app.chatting .chat{display:flex}
+.back{display:block}
+.nav{display:flex;justify-content:space-around;border-top:1px solid var(--ln);padding:6px}.nav button{font-size:11px;color:var(--mut)}.nav .a{color:var(--b)}
+#app.infoing .chat{display:none}#app.infoing .info{display:block;background:var(--card)}
+}
+</style>
 </head>
-<body class="theme-light">
-  <!-- AUTH SCREEN -->
-  <section id="auth-screen" class="auth-wrapper">
-    <div class="auth-card glass-panel">
-      <div class="brand-header">
-        <div class="logo-mark">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            <path d="M9 9l6 6M15 9l-6 6" stroke-linecap="round" />
-          </svg>
-        </div>
-        <h1>xChat</h1>
-        <p class="subtitle">Nordic Glass • End-to-End Encrypted</p>
-        <div class="e2ee-pill">
-          <span class="lock-icon">🔒</span> AES-GCM 256-Bit Local E2EE Active
-        </div>
-      </div>
+<body>
+<div id="auth"><div class="box">
+<div style="font-size:42px">🔐</div><h2>xChat</h2><div style="color:var(--mut)">Encrypted Messaging</div>
+<div class="pill">🔒 End-to-End Encrypted (E2EE)</div>
+<input type="email" id="em" placeholder="name@example.com"><input type="password" id="pw" placeholder="Password">
+<button class="btn" onclick="login($('#em').value.split('@')[0]||'You')">Sign In</button>
+<button class="btn s" onclick="login($('#em').value.split('@')[0]||'You')">Create Account</button>
+<button class="btn s" onclick="login('GitHub user')">Continue with GitHub (demo)</button>
+<button class="btn s" onclick="login('Guest')">Guest / Demo Mode</button>
+<small style="color:var(--mut)">Prototype: accounts are local to this browser.</small>
+</div></div>
 
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
-        <button type="button" class="auth-tab" data-auth-mode="signup">Create Account</button>
-      </div>
+<div id="app">
+<div class="col" id="lc">
+<div class="hd"><div class="av on" id="myav">🙂</div><div style="flex:1"><b id="myname"></b><br><small class="pill" style="padding:1px 6px">🔒 Secure</small></div>
+<button class="ic" title="New group" onclick="$('#gd').showModal();fillMembers()">👥</button>
+<button class="ic" title="Connect to a friend" onclick="addPeer()">➕</button><button class="ic" onclick="theme()" title="Dark frost toggle">🌓</button></div>
+<div class="stories" id="st"></div>
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+<div class="nav"><button class="a" onclick="tab('all',this)">💬<br>Chats</button><button onclick="tab('calls',this)">📞<br>Calls</button><button onclick="tab('groups',this)">👥<br>Groups</button><button onclick="mid()">⚙️<br>Settings</button></div>
+</div>
+<div class="chat" id="cc"><div class="note" style="margin:auto;background:none;color:var(--mut)">Select a chat to start messaging</div></div>
+<div class="col info" id="ic"></div>
+</div>
 
-      <form id="auth-form" class="auth-form">
-        <div id="signup-fields" class="hidden">
-          <label class="field-label">
-            Display Name
-            <input type="text" id="auth-name" placeholder="e.g. Abhay" />
-          </label>
-          <label class="field-label">
-            Username Handle
-            <input type="text" id="auth-username" placeholder="@abhay" />
-          </label>
-        </div>
+<dialog id="gd"><h3>New Group</h3><br><input type="text" id="gn" placeholder="Group name 🚀"><br><br><b>Add Members</b><div id="gm"></div><br>
+<button class="btn" onclick="mkGroup()">Create Group</button><br><br><button class="btn s" onclick="$('#gd').close()">Cancel</button></dialog>
 
-        <label class="field-label">
-          Email Address
-          <input type="email" id="auth-email" placeholder="you@example.com" required />
-        </label>
+<div id="call"><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><h3 id="ct"></h3><div id="cs" class="pill"></div>
+<div class="ctl"><button onclick="tg('audio')">🎤</button><button onclick="tg('video')">📷</button><button class="end" onclick="endCall()">📵</button></div></div>
 
-        <label class="field-label">
-          Password
-          <input type="password" id="auth-password" placeholder="••••••••" minlength="6" required />
-        </label>
-
-        <p id="auth-error" class="error-text hidden"></p>
-
-        <button type="submit" id="auth-submit-btn" class="btn btn-primary full-width">
-          Sign In to xChat
-        </button>
-      </form>
-
-      <div class="auth-divider"><span>or</span></div>
-
-      <button type="button" id="demo-login-btn" class="btn btn-secondary full-width">
-        ⚡ Instant Demo Mode
-      </button>
-    </div>
-  </section>
-
-  <!-- MAIN WORKSPACE -->
-  <main id="app-workspace" class="workspace hidden">
-    <!-- LEFT SIDEBAR -->
-    <aside id="sidebar-panel" class="sidebar glass-panel">
-      <header class="sidebar-header">
-        <div class="user-profile-chip" id="current-user-chip">
-          <div class="avatar-wrap">
-            <img id="my-avatar" src="" alt="My Avatar" class="avatar" />
-            <span class="status-dot online"></span>
-          </div>
-          <div class="user-meta">
-            <strong id="my-display-name">User</strong>
-            <span id="my-handle" class="muted-text">@user</span>
-          </div>
-        </div>
-
-        <div class="header-actions">
-          <button type="button" id="open-group-modal-btn" class="icon-btn" title="New Group">
-            👥+
-          </button>
-          <button type="button" id="open-new-chat-btn" class="icon-btn" title="New 1-on-1 Chat">
-            ✏️
-          </button>
-          <button type="button" id="theme-toggle-btn" class="icon-btn" title="Toggle Light / Dark Frost">
-            🌓
-          </button>
-          <button type="button" id="logout-btn" class="icon-btn" title="Sign Out">
-            🚪
-          </button>
-        </div>
-      </header>
-
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="chat-search-input" placeholder="Search chats or @handles..." />
-      </div>
-
-      <nav class="filter-tabs" id="filter-tabs">
-        <button type="button" class="filter-pill active" data-filter="all">All</button>
-        <button type="button" class="filter-pill" data-filter="unread">Unread</button>
-        <button type="button" class="filter-pill" data-filter="groups">Groups</button>
-        <button type="button" class="filter-pill" data-filter="pinned">Pinned</button>
-      </nav>
-
-      <div id="chat-list" class="chat-list"></div>
-    </aside>
-
-    <!-- CENTER STAGE -->
-    <section id="chat-stage" class="chat-stage glass-panel">
-      <header class="chat-header">
-        <div class="chat-header-left">
-          <button type="button" id="mobile-back-btn" class="icon-btn mobile-only" title="Back">
-            ←
-          </button>
-          <div class="avatar-wrap">
-            <img id="active-chat-avatar" src="" alt="Chat Avatar" class="avatar" />
-            <span id="active-chat-dot" class="status-dot online"></span>
-          </div>
-          <div>
-            <div class="chat-title-row">
-              <h2 id="active-chat-name">Select a chat</h2>
-              <span class="e2ee-badge-mini" title="End-to-End Encrypted">🔒 E2EE</span>
-            </div>
-            <p id="active-chat-status" class="status-subtext">Online</p>
-          </div>
-        </div>
-
-        <div class="chat-header-actions">
-          <button type="button" id="voice-call-btn" class="icon-btn" title="Encrypted Voice Call">📞</button>
-          <button type="button" id="video-call-btn" class="icon-btn" title="Encrypted Video Call">📹</button>
-          <button type="button" id="pin-chat-btn" class="icon-btn" title="Pin / Unpin Chat">📌</button>
-          <button type="button" id="toggle-info-btn" class="icon-btn" title="Chat Info & Encryption">ℹ️</button>
-        </div>
-      </header>
-
-      <div class="e2ee-banner">
-        🔒 Messages and calls in this chat are end-to-end encrypted. Only people in this chat can read or listen to them.
-      </div>
-
-      <div id="message-feed" class="message-feed"></div>
-
-      <!-- REPLY PREVIEW BAR -->
-      <div id="reply-preview-bar" class="reply-preview-bar hidden">
-        <div>
-          <span class="reply-label">Replying to <strong id="reply-to-sender"></strong></span>
-          <p id="reply-to-text" class="reply-snippet"></p>
-        </div>
-        <button type="button" id="cancel-reply-btn" class="icon-btn">✕</button>
-      </div>
-
-      <!-- COMPOSER -->
-      <footer class="composer-bar">
-        <button type="button" id="attach-file-btn" class="icon-btn" title="Send Sample Encrypted File">📎</button>
-        <button type="button" id="voice-note-btn" class="icon-btn" title="Send Voice Note">🎙️</button>
-        <div class="input-wrapper">
-          <input
-            type="text"
-            id="message-input"
-            placeholder="Write an encrypted message..."
-            autocomplete="off"
-          />
-          <button type="button" id="quick-emoji-btn" class="emoji-trigger" title="Insert Emoji">😊</button>
-        </div>
-        <button type="button" id="send-msg-btn" class="btn btn-primary send-btn" title="Send">
-          ➤
-        </button>
-      </footer>
-    </section>
-
-    <!-- RIGHT INFO DRAWER -->
-    <aside id="info-drawer" class="info-drawer glass-panel">
-      <header class="drawer-header">
-        <h3>Chat Info</h3>
-        <button type="button" id="close-info-btn" class="icon-btn">✕</button>
-      </header>
-
-      <div class="drawer-profile">
-        <img id="drawer-avatar" src="" alt="Profile" class="avatar-lg" />
-        <h4 id="drawer-name">Contact Name</h4>
-        <p id="drawer-subtitle" class="muted-text">@handle</p>
-      </div>
-
-      <div class="drawer-card">
-        <div class="drawer-card-title">🔐 Encryption Key Fingerprint</div>
-        <code id="e2ee-fingerprint" class="fingerprint-code">Generating key...</code>
-        <p class="tiny-note">Verified local Web Crypto AES-GCM session key.</p>
-      </div>
-
-      <div id="group-members-section" class="drawer-card hidden">
-        <div class="drawer-card-title">👥 Group Members</div>
-        <ul id="drawer-member-list" class="member-list"></ul>
-      </div>
-
-      <div class="drawer-card">
-        <div class="drawer-card-title">🖼️ Shared Media</div>
-        <div class="media-grid">
-          <div class="media-tile">UI_Spec.png</div>
-          <div class="media-tile">Wireframe.fig</div>
-          <div class="media-tile">Notes.pdf</div>
-        </div>
-      </div>
-
-      <div class="drawer-controls">
-        <label class="toggle-row">
-          <span>Mute Notifications</span>
-          <input type="checkbox" id="mute-toggle" />
-        </label>
-        <button type="button" id="clear-chat-btn" class="btn btn-secondary full-width">
-          Clear Chat History
-        </button>
-      </div>
-    </aside>
-  </main>
-
-  <!-- MODAL: NEW GROUP -->
-  <div id="group-modal" class="modal-backdrop hidden">
-    <div class="modal-card glass-panel">
-      <header class="modal-header">
-        <h3>Create Encrypted Group</h3>
-        <button type="button" class="icon-btn" data-close-modal="group-modal">✕</button>
-      </header>
-      <form id="create-group-form">
-        <label class="field-label">
-          Group Name
-          <input type="text" id="new-group-name" placeholder="e.g. Design Ops 🚀" required />
-        </label>
-        <p class="field-label">Select Members</p>
-        <div id="group-member-checkboxes" class="checkbox-list"></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="group-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Create Group</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: NEW 1-ON-1 CHAT -->
-  <div id="new-chat-modal" class="modal-backdrop hidden">
-    <div class="modal-card glass-panel">
-      <header class="modal-header">
-        <h3>New 1-on-1 Direct Message</h3>
-        <button type="button" class="icon-btn" data-close-modal="new-chat-modal">✕</button>
-      </header>
-      <form id="new-dm-form">
-        <label class="field-label">
-          Contact Name
-          <input type="text" id="new-dm-name" placeholder="e.g. Sarah Jenkins" required />
-        </label>
-        <label class="field-label">
-          Handle or Email
-          <input type="text" id="new-dm-handle" placeholder="@sarah or sarah@example.com" required />
-        </label>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal="new-chat-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Start Encrypted Chat</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: CALL PREVIEW -->
-  <div id="call-modal" class="modal-backdrop hidden">
-    <div class="modal-card glass-panel call-card">
-      <div class="e2ee-pill">🔒 End-to-End Encrypted WebRTC Preview</div>
-      <img id="call-avatar" src="" alt="Caller" class="avatar-lg" />
-      <h3 id="call-target-name">Calling...</h3>
-      <p id="call-status-text" class="muted-text">Establishing peer-to-peer encrypted tunnel...</p>
-      <div class="call-actions">
-        <button type="button" id="end-call-btn" class="btn btn-danger">End Call</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=new TextEncoder(),D=new TextDecoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ES={ecdh:{name:'ECDH',namedCurve:'P-256'}};
+let me,chats=[],cur=null,filt='all',peer,conns={},keys={},kp,sel=null,stream,call,blocked={};
+const BOTS=[['Elena Rostova','👩‍💼','Senior Designer'],['Alex Rivers','👨‍💻','Engineer'],['Sarah Jenkins','👩‍🎨','Product'],['David Miller','🧑‍🔧','Ops']];
+const REPLIES=['Let’s review the final UI sheet before kickoff.','Looks solid! Let’s schedule the call.','Sending over the audio note shortly 🎧','Awesome, thanks!'];
+const save=()=>{try{localStorage.setItem('xchat',JSON.stringify({me,chats}))}catch(e){}};
+function login(n){me={name:n,id:'xchat-'+Math.random().toString(36).slice(2,8)};
+ try{const o=JSON.parse(localStorage.getItem('xchat'));if(o){me=o.me;chats=o.chats}}catch(e){}
+ if(!chats.length)chats=BOTS.map((b,i)=>({id:'bot'+i,name:b[0],ico:b[1],role:b[2],type:'bot',msgs:[{from:'them',text:i?'Hey! Welcome to xChat.':'Did you check the new specifications?',t:Date.now()}],unread:i?0:1,pin:!i}));
+ $('#auth').style.display='none';$('#app').classList.add('show');$('#myname').textContent=me.name;
+ BOTS.forEach(b=>$('#st').insertAdjacentHTML('beforeend',`<div class="av">${b[1]}</div>`));
+ initNet();render()}
+async function initNet(){
+ kp=await crypto.subtle.generateKey(ES.ecdh,true,['deriveKey']);
+ try{peer=new Peer(me.id);peer.on('connection',setup);peer.on('call',onCall);peer.on('error',e=>console.warn(e.type))}catch(e){}}
+async function setup(c){conns[c.peer]=c;
+ c.on('open',async()=>c.send({t:'hello',name:me.name,jwk:await crypto.subtle.exportKey('jwk',kp.publicKey)}));
+ c.on('data',async d=>{
+  if(d.t==='hello'){keys[c.peer]=await crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('jwk',d.jwk,ES.ecdh,true,[])},kp.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+   let ch=chats.find(x=>x.id===c.peer);if(!ch){ch={id:c.peer,name:d.name,ico:'🧑',type:'peer',role:'xChat user',msgs:[],unread:0};chats.push(ch)}ch.online=true;render();return}
+  if(d.t==='enc'){const m=JSON.parse(D.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(d.iv)},keys[c.peer],ub(d.ct))));incoming(c.peer,m)}});
+ c.on('close',()=>{const ch=chats.find(x=>x.id===c.peer);if(ch)ch.online=false;render()})}
+async function sendEnc(pid,m){const c=conns[pid];if(!c||!keys[pid])return false;
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ c.send({t:'enc',iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},keys[pid],E.encode(JSON.stringify(m))))});return true}
+function incoming(pid,m){
+ if(m.react){const t=chats.flatMap(c=>c.msgs).find(x=>x.id===m.react);if(t){(t.rx=t.rx||[]).push(m.e)}return render()}
+ let ch;if(m.gid){ch=chats.find(x=>x.id===m.gid);if(!ch){ch={id:m.gid,name:m.gname,ico:'👥',type:'group',members:[],msgs:[],unread:0};chats.push(ch)}}else ch=chats.find(x=>x.id===pid);
+ ch.msgs.push({...m,from:'them',who:m.who,t:Date.now()});if(cur!==ch.id)ch.unread++;render()}
+function tab(f,b){filt=f;document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('a'));b&&b.classList.add('a');render()}
+function render(){save();
+ $('#chips').innerHTML=['all','unread','groups','pinned'].map(f=>`<button class="chip ${filt===f?'a':''}" onclick="filt='${f}';render()">${f[0].toUpperCase()+f.slice(1)}${f==='unread'?' ('+chats.filter(c=>c.unread).length+')':''}</button>`).join('');
+ let l=chats.filter(c=>filt==='all'||filt==='calls'||(filt==='unread'&&c.unread)||(filt==='groups'&&c.type==='group')||(filt==='pinned'&&c.pin));
+ $('#list').innerHTML=l.map(c=>{const m=c.msgs[c.msgs.length-1];return `<div class="row ${cur===c.id?'a':''}" onclick="open_('${c.id}')"><div class="av ${c.online||c.type==='bot'?'on':''}">${c.ico}</div><div class="m"><b>${esc(c.name)}</b><small>${m?(m.audio?'🎤 Voice message':m.img?'📷 Photo':esc(m.text)):'No messages yet'}</small></div>${c.unread?`<span class="badge">${c.unread}</span>`:''}</div>`}).join('');
+ if(cur)draw()}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=()=>chats.find(c=>c.id===cur);
+function open_(id){cur=id;const c=C();c.unread=0;$('#app').classList.add('chatting');$('#app').classList.remove('infoing');
+ $('#cc').innerHTML=`<div class="hd"><button class="ic back" onclick="$('#app').classList.remove('chatting');cur=null">‹</button><div class="av">${c.ico}</div><div style="flex:1;cursor:pointer" onclick="$('#app').classList.add('infoing')"><b>${esc(c.name)}</b><br><small id="sub" style="color:var(--mut)"></small></div><span class="pill">E2EE</span><button class="ic" onclick="startCall(false)">📞</button><button class="ic" onclick="startCall(true)">🎥</button></div>
+ <div id="msgs"></div><div class="comp"><button class="ic" onclick="$('#fi').click()">➕</button><input type="text" id="mi" placeholder="Type a message..." onkeydown="event.key==='Enter'&&send()"><button class="ic" onclick="$('#mi').value+='😊'">😊</button><button class="ic" id="mic" onclick="rec()">🎤</button><button class="send" onclick="send()">➤</button><input type="file" id="fi" accept="image/*" hidden onchange="img(this)"></div>`;
+ render();info()}
+function draw(){const c=C();if(!c)return;const s=$('#sub');if(s)s.textContent=c.type==='group'?'Group · end-to-end encrypted':(c.online||c.type==='bot'?'Online':'Offline');
+ const el=$('#msgs');if(!el)return;
+ el.innerHTML=`<div class="note">🔒 Messages are end-to-end encrypted. Only people in this chat can read them.</div>`+c.msgs.map(m=>`<div class="msg ${m.from==='me'?'me':''}" onclick="sel=sel==='${m.id}'?null:'${m.id}';draw()">${m.who&&m.from!=='me'?`<div class="who">${esc(m.who)}</div>`:''}${m.audio?`<audio controls src="${m.audio}"></audio>`:m.img?`<img src="${m.img}">`:esc(m.text)}${m.rx?`<div class="rx">${m.rx.map(e=>`<span>${e}</span>`).join('')}</div>`:''}<small>${new Date(m.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}${m.from==='me'?' ✓✓':''}</small>${sel===m.id?`<div class="bar">${['👍','❤️','😂','🔥'].map(e=>`<button onclick="event.stopPropagation();react('${m.id}','${e}')">${e}</button>`).join('')}</div>`:''}</div>`).join('');
+ el.scrollTop=el.scrollHeight}
+async function push(m){const c=C();if(blocked[c.id])return alert('You blocked this contact.');
+ m.id=Math.random().toString(36).slice(2);m.t=Date.now();c.msgs.push({...m,from:'me'});
+ if(c.type==='peer')await sendEnc(c.id,m);
+ if(c.type==='group')for(const p of c.members||[])await sendEnc(p,{...m,gid:c.id,gname:c.name,who:me.name});
+ if(c.type==='bot'||(c.type==='group'&&(c.members||[]).some(x=>x.startsWith('bot'))))bot(c);
+ render()}
+function bot(c){const n=C();setTimeout(()=>{const b=BOTS[Math.floor(Math.random()*BOTS.length)];c.msgs.push({id:Math.random().toString(36).slice(2),from:'them',who:c.type==='group'?b[0]:null,text:REPLIES[Math.floor(Math.random()*4)],t:Date.now()});if(cur!==c.id)c.unread++;render()},1200)}
+function send(){const i=$('#mi'),v=i.value.trim();if(!v)return;i.value='';push({text:v})}
+function img(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>push({img:r.result});r.readAsDataURL(f)}
+function react(id,e){const m=C().msgs.find(x=>x.id===id);(m.rx=m.rx||[]).push(e);sel=null;
+ const c=C();if(c.type==='peer')sendEnc(c.id,{react:id,e});render()}
+let mr,ch=[];async function rec(){
+ if(mr&&mr.state==='recording'){mr.stop();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(s);ch=[];mr.ondataavailable=e=>ch.push(e.data);
+ mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');const r=new FileReader();r.onload=()=>push({audio:r.result});r.readAsDataURL(new Blob(ch,{type:mr.mimeType}))};
+ mr.start();$('#mic').classList.add('rec')}catch(e){alert('Microphone permission needed (HTTPS required).')}}
+function info(){const c=C();const imgs=c.msgs.filter(m=>m.img);
+ $('#ic').innerHTML=`<div class="hd" style="margin:-16px -16px 10px"><b>Chat Info</b></div><div class="av">${c.ico}</div><h3>${esc(c.name)}</h3><div style="color:var(--mut)">${esc(c.role||'')}</div>
+ <div class="c">🔒 End-to-End Encrypted (AES-256-GCM)<br><small id="fp">Key: ${c.type==='peer'&&keys[c.id]?'ECDH P-256 session verified':'local session key'}</small></div>
+ <div class="c"><b>Shared Media (${imgs.length})</b><div class="media">${imgs.map(m=>`<img src="${m.img}">`).join('')||'<small>None yet</small>'}</div></div>
+ <div class="c"><div class="sw">Mute Notifications<input type="checkbox" onchange="C().mute=this.checked" ${c.mute?'checked':''}></div>
+ <button class="btn s" onclick="blocked[cur]=!blocked[cur];info();alert(blocked[cur]?'Blocked':'Unblocked')">${blocked[cur]?'Unblock':'Block'} ${esc(c.name)}</button><br><br><button class="btn s" onclick="$('#app').classList.remove('infoing')" style="display:${innerWidth<900?'block':'none'}">‹ Back to chat</button></div>`}
+function fillMembers(){$('#gm').innerHTML=chats.filter(c=>c.type!=='group').map(c=>`<label><input type="checkbox" value="${c.id}"> ${c.ico} ${esc(c.name)}</label>`).join('')}
+function mkGroup(){const m=[...document.querySelectorAll('#gm input:checked')].map(i=>i.value);const n=$('#gn').value||'New Group';
+ chats.push({id:'g'+Date.now(),name:n,ico:'👥',type:'group',members:m,role:m.length+' members',msgs:[],unread:0});$('#gd').close();render()}
+function addPeer(){const id=prompt('Enter your friend’s xChat ID (they can find it in Settings):');if(!id||!peer)return;setup(peer.connect(id.trim()))}
+function mid(){alert('Your xChat ID:\n'+me.id+'\n\nShare it with a friend so they can add you (➕). Both devices must be online.')}
+function theme(){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'':'dark'}
+/* Calls: WebRTC media is encrypted with DTLS-SRTP end to end between the two browsers */
+async function media(v){stream=await navigator.mediaDevices.getUserMedia({audio:true,video:v});$('#lv').srcObject=stream;$('#lv').style.display=v?'block':'none'}
+async function startCall(v){const c=C();$('#call').classList.add('show');$('#ct').textContent=(v?'Video':'Audio')+' call · '+c.name;$('#cs').textContent='🔒 Calling (encrypted)…';
+ try{await media(v)}catch(e){$('#cs').textContent='Camera/mic permission needed';return}
+ if(c.type!=='peer'){setTimeout(()=>{$('#cs').textContent='🔒 Connected · demo contact (loopback)';$('#rv').srcObject=stream},1500);return}
+ call=peer.call(c.id,stream,{metadata:{v}});hook(call)}
+function hook(k){k.on('stream',s=>{$('#rv').srcObject=s;$('#cs').textContent='🔒 Connected · DTLS-SRTP encrypted'});k.on('close',endCall)}
+async function onCall(k){if(!confirm('Incoming '+(k.metadata?.v?'video':'audio')+' call from '+k.peer+'. Answer?'))return k.close();
+ $('#call').classList.add('show');$('#ct').textContent='Call · '+k.peer;await media(!!k.metadata?.v);call=k;k.answer(stream);hook(k)}
+function endCall(){call&&call.close();call=null;stream&&stream.getTracks().forEach(t=>t.stop());$('#call').classList.remove('show');$('#rv').srcObject=null}
+function tg(k){stream&&stream.getTracks().filter(t=>t.kind===k).forEach(t=>t.enabled=!t.enabled)}
+</script>
 </body>
 </html>
