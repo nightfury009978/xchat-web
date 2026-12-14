@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>xChat — End-to-End Encrypted Messaging</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-light">
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen" class="auth-wrapper">
+    <div class="auth-card glass-panel">
+      <div class="brand-header">
+        <div class="logo-mark">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <path d="M9 9l6 6M15 9l-6 6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h1>xChat</h1>
+        <p class="subtitle">Nordic Glass • End-to-End Encrypted</p>
+        <div class="e2ee-pill">
+          <span class="lock-icon">🔒</span> AES-GCM 256-Bit Local E2EE Active
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-mode="login">Sign In</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup">Create Account</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div id="signup-fields" class="hidden">
+          <label class="field-label">
+            Display Name
+            <input type="text" id="auth-name" placeholder="e.g. Abhay" />
+          </label>
+          <label class="field-label">
+            Username Handle
+            <input type="text" id="auth-username" placeholder="@abhay" />
+          </label>
+        </div>
+
+        <label class="field-label">
+          Email Address
+          <input type="email" id="auth-email" placeholder="you@example.com" required />
+        </label>
+
+        <label class="field-label">
+          Password
+          <input type="password" id="auth-password" placeholder="••••••••" minlength="6" required />
+        </label>
+
+        <p id="auth-error" class="error-text hidden"></p>
+
+        <button type="submit" id="auth-submit-btn" class="btn btn-primary full-width">
+          Sign In to xChat
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+
+      <button type="button" id="demo-login-btn" class="btn btn-secondary full-width">
+        ⚡ Instant Demo Mode
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="app-workspace" class="workspace hidden">
+    <!-- LEFT SIDEBAR -->
+    <aside id="sidebar-panel" class="sidebar glass-panel">
+      <header class="sidebar-header">
+        <div class="user-profile-chip" id="current-user-chip">
+          <div class="avatar-wrap">
+            <img id="my-avatar" src="" alt="My Avatar" class="avatar" />
+            <span class="status-dot online"></span>
+          </div>
+          <div class="user-meta">
+            <strong id="my-display-name">User</strong>
+            <span id="my-handle" class="muted-text">@user</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="open-group-modal-btn" class="icon-btn" title="New Group">
+            👥+
+          </button>
+          <button type="button" id="open-new-chat-btn" class="icon-btn" title="New 1-on-1 Chat">
+            ✏️
+          </button>
+          <button type="button" id="theme-toggle-btn" class="icon-btn" title="Toggle Light / Dark Frost">
+            🌓
+          </button>
+          <button type="button" id="logout-btn" class="icon-btn" title="Sign Out">
+            🚪
+          </button>
+        </div>
+      </header>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="chat-search-input" placeholder="Search chats or @handles..." />
+      </div>
+
+      <nav class="filter-tabs" id="filter-tabs">
+        <button type="button" class="filter-pill active" data-filter="all">All</button>
+        <button type="button" class="filter-pill" data-filter="unread">Unread</button>
+        <button type="button" class="filter-pill" data-filter="groups">Groups</button>
+        <button type="button" class="filter-pill" data-filter="pinned">Pinned</button>
+      </nav>
+
+      <div id="chat-list" class="chat-list"></div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <section id="chat-stage" class="chat-stage glass-panel">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button type="button" id="mobile-back-btn" class="icon-btn mobile-only" title="Back">
+            ←
+          </button>
+          <div class="avatar-wrap">
+            <img id="active-chat-avatar" src="" alt="Chat Avatar" class="avatar" />
+            <span id="active-chat-dot" class="status-dot online"></span>
+          </div>
+          <div>
+            <div class="chat-title-row">
+              <h2 id="active-chat-name">Select a chat</h2>
+              <span class="e2ee-badge-mini" title="End-to-End Encrypted">🔒 E2EE</span>
+            </div>
+            <p id="active-chat-status" class="status-subtext">Online</p>
+          </div>
+        </div>
+
+        <div class="chat-header-actions">
+          <button type="button" id="voice-call-btn" class="icon-btn" title="Encrypted Voice Call">📞</button>
+          <button type="button" id="video-call-btn" class="icon-btn" title="Encrypted Video Call">📹</button>
+          <button type="button" id="pin-chat-btn" class="icon-btn" title="Pin / Unpin Chat">📌</button>
+          <button type="button" id="toggle-info-btn" class="icon-btn" title="Chat Info & Encryption">ℹ️</button>
+        </div>
+      </header>
+
+      <div class="e2ee-banner">
+        🔒 Messages and calls in this chat are end-to-end encrypted. Only people in this chat can read or listen to them.
+      </div>
+
+      <div id="message-feed" class="message-feed"></div>
+
+      <!-- REPLY PREVIEW BAR -->
+      <div id="reply-preview-bar" class="reply-preview-bar hidden">
+        <div>
+          <span class="reply-label">Replying to <strong id="reply-to-sender"></strong></span>
+          <p id="reply-to-text" class="reply-snippet"></p>
+        </div>
+        <button type="button" id="cancel-reply-btn" class="icon-btn">✕</button>
+      </div>
+
+      <!-- COMPOSER -->
+      <footer class="composer-bar">
+        <button type="button" id="attach-file-btn" class="icon-btn" title="Send Sample Encrypted File">📎</button>
+        <button type="button" id="voice-note-btn" class="icon-btn" title="Send Voice Note">🎙️</button>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="message-input"
+            placeholder="Write an encrypted message..."
+            autocomplete="off"
+          />
+          <button type="button" id="quick-emoji-btn" class="emoji-trigger" title="Insert Emoji">😊</button>
+        </div>
+        <button type="button" id="send-msg-btn" class="btn btn-primary send-btn" title="Send">
+          ➤
+        </button>
+      </footer>
+    </section>
+
+    <!-- RIGHT INFO DRAWER -->
+    <aside id="info-drawer" class="info-drawer glass-panel">
+      <header class="drawer-header">
+        <h3>Chat Info</h3>
+        <button type="button" id="close-info-btn" class="icon-btn">✕</button>
+      </header>
+
+      <div class="drawer-profile">
+        <img id="drawer-avatar" src="" alt="Profile" class="avatar-lg" />
+        <h4 id="drawer-name">Contact Name</h4>
+        <p id="drawer-subtitle" class="muted-text">@handle</p>
+      </div>
+
+      <div class="drawer-card">
+        <div class="drawer-card-title">🔐 Encryption Key Fingerprint</div>
+        <code id="e2ee-fingerprint" class="fingerprint-code">Generating key...</code>
+        <p class="tiny-note">Verified local Web Crypto AES-GCM session key.</p>
+      </div>
+
+      <div id="group-members-section" class="drawer-card hidden">
+        <div class="drawer-card-title">👥 Group Members</div>
+        <ul id="drawer-member-list" class="member-list"></ul>
+      </div>
+
+      <div class="drawer-card">
+        <div class="drawer-card-title">🖼️ Shared Media</div>
+        <div class="media-grid">
+          <div class="media-tile">UI_Spec.png</div>
+          <div class="media-tile">Wireframe.fig</div>
+          <div class="media-tile">Notes.pdf</div>
+        </div>
+      </div>
+
+      <div class="drawer-controls">
+        <label class="toggle-row">
+          <span>Mute Notifications</span>
+          <input type="checkbox" id="mute-toggle" />
+        </label>
+        <button type="button" id="clear-chat-btn" class="btn btn-secondary full-width">
+          Clear Chat History
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL: NEW GROUP -->
+  <div id="group-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <header class="modal-header">
+        <h3>Create Encrypted Group</h3>
+        <button type="button" class="icon-btn" data-close-modal="group-modal">✕</button>
+      </header>
+      <form id="create-group-form">
+        <label class="field-label">
+          Group Name
+          <input type="text" id="new-group-name" placeholder="e.g. Design Ops 🚀" required />
+        </label>
+        <p class="field-label">Select Members</p>
+        <div id="group-member-checkboxes" class="checkbox-list"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="group-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW 1-ON-1 CHAT -->
+  <div id="new-chat-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <header class="modal-header">
+        <h3>New 1-on-1 Direct Message</h3>
+        <button type="button" class="icon-btn" data-close-modal="new-chat-modal">✕</button>
+      </header>
+      <form id="new-dm-form">
+        <label class="field-label">
+          Contact Name
+          <input type="text" id="new-dm-name" placeholder="e.g. Sarah Jenkins" required />
+        </label>
+        <label class="field-label">
+          Handle or Email
+          <input type="text" id="new-dm-handle" placeholder="@sarah or sarah@example.com" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="new-chat-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Start Encrypted Chat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CALL PREVIEW -->
+  <div id="call-modal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel call-card">
+      <div class="e2ee-pill">🔒 End-to-End Encrypted WebRTC Preview</div>
+      <img id="call-avatar" src="" alt="Caller" class="avatar-lg" />
+      <h3 id="call-target-name">Calling...</h3>
+      <p id="call-status-text" class="muted-text">Establishing peer-to-peer encrypted tunnel...</p>
+      <div class="call-actions">
+        <button type="button" id="end-call-btn" class="btn btn-danger">End Call</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
